@@ -1,0 +1,13 @@
+seed: 42
+paths:
+  raw: data/raw
+  processed: data/processed
+  split_dir: data/split
+split:
+  train: 0.70
+  val: 0.15
+  test: 0.15
+  phash_threshold: 5
+preprocess:
+  size_classic: [128, 128]
+  size_cnn: [224, 224]

@@ -1,0 +1,12 @@
+{
+  "version": "v1",
+  "seed": 42,
+  "group_cos_threshold": 0.97,
+  "leak_cos_threshold": 0.95,
+  "embedding": "resnet18 avgpool, 224x224",
+  "counts": {
+    "train": 15376,
+    "test": 3076,
+    "val": 3075
+  }
+}

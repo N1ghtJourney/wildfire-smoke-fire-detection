@@ -1,0 +1,45 @@
+{
+  "mode": "official",
+  "seed": 42,
+  "phash_threshold": 5,
+  "class_ids": {
+    "smoke": 0,
+    "fire": 1
+  },
+  "n_images": 21527,
+  "counts": {
+    "train": 14122,
+    "test": 4306,
+    "val": 3099
+  },
+  "class_counts": {
+    "0": {
+      "test": 2005,
+      "train": 6458,
+      "val": 1375
+    },
+    "1": {
+      "test": 1186,
+      "train": 3836,
+      "val": 845
+    },
+    "2": {
+      "test": 220,
+      "train": 770,
+      "val": 174
+    },
+    "3": {
+      "test": 895,
+      "train": 3058,
+      "val": 705
+    }
+  },
+  "leakage_official_split": {
+    "groups_total": 12205,
+    "groups_spanning_several_splits": 629,
+    "images_in_such_groups": 9624,
+    "largest_group_size": 1206,
+    "test_images_with_dup_in_train": 2007,
+    "val_images_with_dup_in_train": 1415
+  }
+}

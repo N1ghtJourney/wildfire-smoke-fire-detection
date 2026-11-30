@@ -60,6 +60,9 @@ Report results on: official test, v1 test, and v1 test with `leak_free`.
 - `data/preprocess.py`: 128x128 arrays, ResNet transform, `fit_scaler` (train only)
 - `data/augment.py`: `train_transform` (train only), `eval_transform`
 
-## Reproduce the split
-    python data/leakage_embed.py     # ResNet18 embeddings (slow on CPU, cached)
-    python data/build_v1.py          # writes data/split/split_v1.csv
+## Reproduce the split (optional, not needed to use it)
+`data/split/split_v1.csv` is already provided. Do not regenerate it for your
+experiments. To audit how it was built (the embedding step takes about 2 hours on CPU):
+
+    python data/leakage_embed.py     # ResNet18 embeddings, cached
+    python data/build_v1.py          # rewrites data/split/split_v1.csv

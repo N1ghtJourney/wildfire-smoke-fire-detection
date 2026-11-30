@@ -1,0 +1,14 @@
+numpy
+pandas
+scikit-learn
+scikit-image
+scipy
+opencv-python
+pillow
+matplotlib
+pyyaml
+imagehash
+tqdm
+torch
+torchvision
+gdown

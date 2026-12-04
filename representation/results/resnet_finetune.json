@@ -1,0 +1,68 @@
+{
+  "name": "resnet_finetune",
+  "time": "2026-12-04 09:02:17",
+  "params": {
+    "epochs": 5,
+    "freeze_epochs": 1,
+    "bs": 64,
+    "lr_head": 0.001,
+    "lr_full": 0.0001,
+    "seed": 42,
+    "ckpt_dir": "/content/drive/MyDrive/m3_mine/ckpt",
+    "resume": false
+  },
+  "metrics": {
+    "val": {
+      "acc": 0.839349593495935,
+      "f1_macro": 0.8043882025846951,
+      "recall_none": 0.9402135231316726,
+      "recall_smoke": 0.6742243436754176,
+      "recall_fire": 0.8614457831325302,
+      "recall_both": 0.8288288288288288
+    },
+    "test": {
+      "acc": 0.7600780234070221,
+      "f1_macro": 0.7360978440986709,
+      "recall_none": 0.8306049822064057,
+      "recall_smoke": 0.5625744934445769,
+      "recall_fire": 0.7065868263473054,
+      "recall_both": 0.8736842105263158
+    },
+    "test_leak_free": {
+      "acc": 0.8002008032128514,
+      "f1_macro": 0.7627095151437238,
+      "recall_none": 0.8611793611793612,
+      "recall_smoke": 0.6875,
+      "recall_fire": 0.6641221374045801,
+      "recall_both": 0.8588469184890656
+    },
+    "best_val_f1_macro": 0.8043882025846951,
+    "history": [
+      {
+        "epoch": 1,
+        "val_f1_macro": 0.6448489940142459,
+        "lr": 0.001
+      },
+      {
+        "epoch": 2,
+        "val_f1_macro": 0.7871618974483003,
+        "lr": 0.0001
+      },
+      {
+        "epoch": 3,
+        "val_f1_macro": 0.7591868560966785,
+        "lr": 0.0001
+      },
+      {
+        "epoch": 4,
+        "val_f1_macro": 0.8043882025846951,
+        "lr": 0.0001
+      },
+      {
+        "epoch": 5,
+        "val_f1_macro": 0.8018328957294223,
+        "lr": 0.0001
+      }
+    ]
+  }
+}

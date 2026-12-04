@@ -1,0 +1,77 @@
+{
+  "name": "byol_probe",
+  "time": "2026-12-04 11:00:34",
+  "params": {
+    "init": "imagenet",
+    "epochs": 8,
+    "bs": 128,
+    "lr": 0.0001,
+    "tau": 0.99,
+    "workers": 2,
+    "seed": 42,
+    "ckpt_dir": "/content/drive/MyDrive/m3_mine/ckpt_byol",
+    "resume": false,
+    "C": 0.01,
+    "class_weight": "balanced"
+  },
+  "metrics": {
+    "val": {
+      "acc": 0.7710569105691056,
+      "f1_macro": 0.7054252997014925,
+      "recall_none": 0.8861209964412812,
+      "recall_smoke": 0.6551312649164678,
+      "recall_fire": 0.7108433734939759,
+      "recall_both": 0.6891891891891891
+    },
+    "test": {
+      "acc": 0.6423927178153446,
+      "f1_macro": 0.6324712799810763,
+      "recall_none": 0.5516014234875445,
+      "recall_smoke": 0.698450536352801,
+      "recall_fire": 0.6227544910179641,
+      "recall_both": 0.7684210526315789
+    },
+    "test_leak_free": {
+      "acc": 0.7103413654618473,
+      "f1_macro": 0.6645486467169114,
+      "recall_none": 0.7285012285012284,
+      "recall_smoke": 0.6948529411764706,
+      "recall_fire": 0.5725190839694656,
+      "recall_both": 0.7335984095427436
+    },
+    "history": [
+      {
+        "epoch": 1,
+        "byol_loss": 1.2777562846740087
+      },
+      {
+        "epoch": 2,
+        "byol_loss": 0.49788197378317517
+      },
+      {
+        "epoch": 3,
+        "byol_loss": 0.3214678160846233
+      },
+      {
+        "epoch": 4,
+        "byol_loss": 0.25184214413166045
+      },
+      {
+        "epoch": 5,
+        "byol_loss": 0.21401504054665565
+      },
+      {
+        "epoch": 6,
+        "byol_loss": 0.19199016218384107
+      },
+      {
+        "epoch": 7,
+        "byol_loss": 0.1769618599365155
+      },
+      {
+        "epoch": 8,
+        "byol_loss": 0.1664666375145316
+      }
+    ]
+  }
+}

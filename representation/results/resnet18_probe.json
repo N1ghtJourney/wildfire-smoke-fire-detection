@@ -1,0 +1,36 @@
+{
+  "name": "resnet18_probe",
+  "time": "2026-12-02 21:03:06",
+  "params": {
+    "C": 0.001,
+    "class_weight": "balanced",
+    "encoder": "frozen ImageNet",
+    "seed": 42
+  },
+  "metrics": {
+    "val": {
+      "acc": 0.7388617886178862,
+      "f1_macro": 0.6843852517857488,
+      "recall_none": 0.8177935943060498,
+      "recall_smoke": 0.649164677804296,
+      "recall_fire": 0.7710843373493976,
+      "recall_both": 0.6771771771771772
+    },
+    "test": {
+      "acc": 0.7012353706111834,
+      "f1_macro": 0.6400386095740798,
+      "recall_none": 0.7879003558718861,
+      "recall_smoke": 0.5518474374255066,
+      "recall_fire": 0.46706586826347307,
+      "recall_both": 0.7654135338345864
+    },
+    "test_leak_free": {
+      "acc": 0.7093373493975904,
+      "f1_macro": 0.6472656236209393,
+      "recall_none": 0.8316953316953317,
+      "recall_smoke": 0.5477941176470589,
+      "recall_fire": 0.48091603053435117,
+      "recall_both": 0.7455268389662028
+    }
+  }
+}

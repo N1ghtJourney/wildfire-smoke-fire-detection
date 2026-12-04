@@ -1,0 +1,44 @@
+{
+  "name": "random_init_probe",
+  "time": "2026-12-04 11:10:12",
+  "params": {
+    "init": "random",
+    "epochs": 0,
+    "bs": 128,
+    "lr": 0.0001,
+    "tau": 0.99,
+    "workers": 2,
+    "seed": 42,
+    "ckpt_dir": "/content/drive/MyDrive/m3_mine/ckpt_byol",
+    "resume": false,
+    "C": 1.0,
+    "class_weight": "balanced"
+  },
+  "metrics": {
+    "val": {
+      "acc": 0.6380487804878049,
+      "f1_macro": 0.5888856457650061,
+      "recall_none": 0.706049822064057,
+      "recall_smoke": 0.5501193317422435,
+      "recall_fire": 0.6506024096385542,
+      "recall_both": 0.6021021021021021
+    },
+    "test": {
+      "acc": 0.5793237971391417,
+      "f1_macro": 0.500103399003881,
+      "recall_none": 0.7153024911032029,
+      "recall_smoke": 0.33730631704410013,
+      "recall_fire": 0.32335329341317365,
+      "recall_both": 0.6616541353383458
+    },
+    "test_leak_free": {
+      "acc": 0.5481927710843374,
+      "f1_macro": 0.4829485638472332,
+      "recall_none": 0.6326781326781327,
+      "recall_smoke": 0.39705882352941174,
+      "recall_fire": 0.2900763358778626,
+      "recall_both": 0.6421471172962226
+    },
+    "history": []
+  }
+}

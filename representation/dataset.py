@@ -1,7 +1,8 @@
 """representation/dataset.py - D-Fire Dataset built on split_v1.csv (M3)."""
+import numpy as np
 import torch
 from PIL import Image
-from torch.utils.data import Dataset, DataLoader
+from torch.utils.data import Dataset, DataLoader, WeightedRandomSampler
 from torchvision import transforms
 
 from utils.io import load_split
@@ -31,10 +32,27 @@ class DFireDataset(Dataset):
 
 
 def make_loader(part, batch_size=64, shuffle=None, size=128,
-                transform=None, leak_free_only=False, num_workers=0):
+                transform=None, leak_free_only=False, num_workers=0,
+                augment=False, balanced=False):
+    """augment / balanced only ever apply to the TRAIN part (val/test untouched)."""
+    if augment and part == "train" and transform is None:
+        transform = transforms.Compose([
+            transforms.Resize((size, size)),
+            transforms.RandomHorizontalFlip(),
+            transforms.ColorJitter(0.2, 0.2, 0.2),
+            transforms.ToTensor(),
+        ])
     ds = DFireDataset(part, size, transform, leak_free_only)
-    shuffle = (part == "train") if shuffle is None else shuffle
-    return DataLoader(ds, batch_size=batch_size, shuffle=shuffle,
+    sampler = None
+    if balanced and part == "train":
+        labels = ds.df["label"].values.astype(int)
+        w = 1.0 / np.bincount(labels)[labels]          # inverse class frequency
+        sampler = WeightedRandomSampler(torch.as_tensor(w, dtype=torch.double),
+                                        len(w), replacement=True)
+        shuffle = False                                  # exclusive with sampler
+    else:
+        shuffle = (part == "train") if shuffle is None else shuffle
+    return DataLoader(ds, batch_size=batch_size, shuffle=shuffle, sampler=sampler,
                       num_workers=num_workers)
 
 

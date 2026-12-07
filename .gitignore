@@ -20,3 +20,5 @@ __pycache__/
 .DS_Store
 .vscode/
 .idea/
+representation/results/*.npz
+representation/results/*.pt

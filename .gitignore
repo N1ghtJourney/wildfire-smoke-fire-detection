@@ -22,3 +22,6 @@ __pycache__/
 .idea/
 representation/results/*.npz
 representation/results/*.pt
+colab_pack.zip
+representation/results/ckpt_fire_smoke/
+representation/results/ckpt_byol_fire_smoke/

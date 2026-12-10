@@ -2,6 +2,7 @@
 
 Trains on the TRAIN split only, monitors reconstruction loss on VAL,
 saves the best weights, the latent features and a JSON run log.
+Use --keep_labels 1 2 to keep only smoke(1) and fire(2) -> remapped to 0, 1 (k = 2).
 """
 import argparse
 from pathlib import Path
@@ -65,10 +66,11 @@ def run_epoch(model, loader, device, criterion, optimizer=None,
 
 
 @torch.no_grad()
-def extract_latents(model, part, device, batch_size, max_batches=None):
+def extract_latents(model, part, device, batch_size, max_batches=None,
+                    keep_labels=None):
     """Return (latent vectors, labels) for one split, in split order."""
     model.eval()
-    loader = make_loader(part, batch_size, shuffle=False)
+    loader = make_loader(part, batch_size, shuffle=False, keep_labels=keep_labels)
     zs, ys = [], []
     for i, (x, y) in enumerate(loader):
         if max_batches and i >= max_batches:
@@ -93,6 +95,8 @@ def main():
     p.add_argument("--loss", choices=["mse", "l1", "mse_ssim"], default="mse")
     p.add_argument("--sched", choices=["none", "cosine"], default="none", help="LR schedule")
     p.add_argument("--patience", type=int, default=0, help="early stopping on val loss (0 = off)")
+    p.add_argument("--keep_labels", type=int, nargs="+", default=None,
+                   help="labels to keep (0=none,1=smoke,2=fire,3=both), e.g. --keep_labels 1 2")
     p.add_argument("--tag", default="", help="suffix for output files, e.g. _v2 (keeps the old results)")
     p.add_argument("--max_batches", type=int, default=None,
                    help="quick test: use only N batches per epoch")
@@ -101,10 +105,11 @@ def main():
     seed = args.seed if args.seed is not None else load_config()["seed"]
     set_seed(seed)
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    print(f"device={device} seed={seed}", flush=True)
+    print(f"device={device} seed={seed} keep_labels={args.keep_labels}", flush=True)
 
-    train_loader = make_loader("train", args.batch_size, augment=args.aug, balanced=args.balanced)
-    val_loader = make_loader("val", args.batch_size)
+    train_loader = make_loader("train", args.batch_size, augment=args.aug,
+                               balanced=args.balanced, keep_labels=args.keep_labels)
+    val_loader = make_loader("val", args.batch_size, keep_labels=args.keep_labels)
 
     model = ConvAutoencoder(args.latent_dim).to(device)
     criterion = make_criterion(args.loss)
@@ -138,9 +143,9 @@ def main():
     model.load_state_dict(torch.load(OUT_DIR / f"autoencoder_best{args.tag}.pt"))
     for part in ("train", "val", "test"):
         z, y = extract_latents(model, part, device, args.batch_size,
-                               args.max_batches)
+                               args.max_batches, keep_labels=args.keep_labels)
         np.savez_compressed(OUT_DIR / f"ae_latent_{part}{args.tag}.npz", z=z, y=y)
-        print(f"saved latents {part}: {z.shape}", flush=True)
+        print(f"saved latents {part}: {z.shape}  classes={np.unique(y).tolist()}", flush=True)
 
     log_run(OUT_DIR, f"autoencoder_run{args.tag}",
             params={**vars(args), "seed": seed, "device": device},

@@ -1,7 +1,14 @@
-
 """representation/ssl/byol_finetune.py - BYOL fine-tuning of ResNet18 + linear probe (M3).
---init imagenet --epochs N : BYOL from ImageNet weights (TP CBIR, option 4)
---init random   --epochs 0 : random-init reference row (probe only)"""
+2 classes only: smoke (1) and fire (2) -> remapped to 0 / 1 (BYOL pretraining also uses only
+these train images; labels are never used during pretraining).
+
+--init imagenet --epochs N : BYOL from ImageNet weights   -> byol_probe_fire_smoke
+--init random   --epochs 0 : random-init reference row    -> random_init_probe_fire_smoke
+
+Usage (project root):
+  python -m representation.ssl.byol_finetune --init random --epochs 0
+  python -m representation.ssl.byol_finetune --init imagenet --epochs 8     # slow on CPU
+"""
 import argparse, copy, os
 import numpy as np, torch, torch.nn as nn, torch.nn.functional as F
 from torch.utils.data import DataLoader
@@ -11,7 +18,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import accuracy_score, f1_score, recall_score
 
 from representation.dataset import DFireDataset
-from utils.io import load_split, save_predictions
+from representation.preds_io import KEEP, TAG, split_df, save_preds
 from utils.logging import set_seed, log_run
 
 MEAN, STD = [0.485, 0.456, 0.406], [0.229, 0.224, 0.225]
@@ -32,22 +39,23 @@ def byol_loss(p, z):
 
 
 def metrics(y, p):
-    r = recall_score(y, p, average=None, labels=[0, 1, 2, 3], zero_division=0)
+    r = recall_score(y, p, average=None, labels=[0, 1], zero_division=0)
     return {"acc": float(accuracy_score(y, p)),
             "f1_macro": float(f1_score(y, p, average="macro")),
-            "recall_none": float(r[0]), "recall_smoke": float(r[1]),
-            "recall_fire": float(r[2]), "recall_both": float(r[3])}
+            "recall_smoke": float(r[0]), "recall_fire": float(r[1])}
 
 
 @torch.no_grad()
 def extract(bb, part, dev, bs, nw):
     tf = transforms.Compose([transforms.Resize((224, 224)), transforms.ToTensor(),
                              transforms.Normalize(MEAN, STD)])
-    dl = DataLoader(DFireDataset(part, transform=tf), batch_size=bs,
+    dl = DataLoader(DFireDataset(part, transform=tf, keep_labels=KEEP), batch_size=bs,
                     shuffle=False, num_workers=nw)
     bb.eval(); X, Y = [], []
-    for x, y in dl:
+    for i, (x, y) in enumerate(dl):
         X.append(bb(x.to(dev)).cpu().numpy()); Y.append(y.numpy())
+        if (i + 1) % 20 == 0:
+            print(f"  {part}: batch {i + 1}/{len(dl)}", flush=True)
     return np.concatenate(X), np.concatenate(Y)
 
 
@@ -73,8 +81,8 @@ def main(a):
             transforms.RandomApply([transforms.ColorJitter(0.3, 0.3, 0.3, 0.02)], p=0.8),
             transforms.RandomGrayscale(0.1),
             transforms.ToTensor(), transforms.Normalize(MEAN, STD)])
-        dl = DataLoader(DFireDataset("train", transform=TwoViews(aug)), batch_size=a.bs,
-                        shuffle=True, num_workers=a.workers, drop_last=True)
+        dl = DataLoader(DFireDataset("train", transform=TwoViews(aug), keep_labels=KEEP),
+                        batch_size=a.bs, shuffle=True, num_workers=a.workers, drop_last=True)
         os.makedirs(a.ckpt_dir, exist_ok=True)
         last = f"{a.ckpt_dir}/byol_last.pt"
         start = 0
@@ -100,6 +108,8 @@ def main(a):
                                     list(bb.parameters()) + list(proj.parameters())):
                         t.mul_(a.tau).add_(o.detach(), alpha=1 - a.tau)
                 tot += loss.item(); n += 1
+                if n % 10 == 0:
+                    print(f"  batch {n}/{len(dl)} loss={loss.item():.4f}", flush=True)
             hist.append({"epoch": ep + 1, "byol_loss": tot / n})
             print(f"epoch {ep+1}/{a.epochs} byol loss {tot/n:.4f}", flush=True)
             torch.save({"bb": bb.state_dict(), "proj": proj.state_dict(),
@@ -123,14 +133,14 @@ def main(a):
     f1v, C, clf = best
     prv, prt = clf.predict_proba(Xva), clf.predict_proba(Xte)
     pv, pt = prv.argmax(1), prt.argmax(1)
-    vdf, tdf = load_split("val"), load_split("test")
-    save_predictions(vdf, prv, f"{name}_val", OUT, a.seed)
-    save_predictions(tdf, prt, name, OUT, a.seed)
+    vdf, tdf = split_df("val"), split_df("test")
+    save_preds(vdf, prv, f"{name}{TAG}_val", OUT)
+    save_preds(tdf, prt, f"{name}{TAG}", OUT)
     lf = tdf["leak_free"].values.astype(bool)
     res = {"val": metrics(yva, pv), "test": metrics(yte, pt),
            "test_leak_free": metrics(yte[lf], pt[lf]), "history": hist}
     params = vars(a); params["C"] = C; params["class_weight"] = "balanced"
-    log_run(OUT, name, params, res)
+    log_run(OUT, f"{name}{TAG}", params, res)
     print("TEST F1 macro", res["test"]["f1_macro"],
           "| leak_free", res["test_leak_free"]["f1_macro"], flush=True)
 
@@ -139,11 +149,11 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--init", choices=["imagenet", "random"], default="imagenet")
     p.add_argument("--epochs", type=int, default=8)
-    p.add_argument("--bs", type=int, default=128)
+    p.add_argument("--bs", type=int, default=64)
     p.add_argument("--lr", type=float, default=1e-4)
     p.add_argument("--tau", type=float, default=0.99)
-    p.add_argument("--workers", type=int, default=2)
+    p.add_argument("--workers", type=int, default=0)
     p.add_argument("--seed", type=int, default=42)
-    p.add_argument("--ckpt_dir", default="/content/drive/MyDrive/m3_mine/ckpt_byol")
+    p.add_argument("--ckpt_dir", default=f"{OUT}/ckpt_byol{TAG}")
     p.add_argument("--resume", action="store_true")
     main(p.parse_args())

@@ -1,5 +1,6 @@
-"""representation/bootstrap_ci.py - paired bootstrap on the saved TEST predictions.
+"""representation/bootstrap_ci.py - paired bootstrap on the saved TEST predictions (smoke/fire).
 No retraining: tells which F1 gaps between models are real and which are noise.
+Reads the 2-class files {name}_fire_smoke_preds.csv only (4-class files are ignored).
 
 Usage (project root):
   python -m representation.bootstrap_ci
@@ -11,12 +12,16 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from representation.preds_io import TAG
+
 DIRS = [Path("representation/results"), Path("baseline/results")]
 MODELS = ["random_init_probe", "ae_probe", "resnet18_probe", "byol_probe", "resnet_finetune",
           "logreg", "rf", "hgb", "stacking"]
 PAIRS = [("ae_probe", "random_init_probe"), ("resnet18_probe", "ae_probe"),
          ("byol_probe", "resnet18_probe"), ("resnet_finetune", "byol_probe"),
+         ("resnet_finetune", "resnet18_probe"),
          ("stacking", "hgb"), ("ae_probe", "stacking"), ("resnet_finetune", "stacking")]
+NC = 2
 
 
 def macro_f1_from_cm(cm):
@@ -32,14 +37,14 @@ def boot_f1(y, preds, idx):
     for b, ix in enumerate(idx):
         yb = y[ix]
         for n, p in preds.items():
-            cm = np.bincount(yb * 4 + p[ix], minlength=16).reshape(4, 4)
+            cm = np.bincount(yb * NC + p[ix], minlength=NC * NC).reshape(NC, NC)
             out[n][b] = macro_f1_from_cm(cm)
     return out
 
 
 def load(name):
     for d in DIRS:
-        f = d / f"{name}_preds.csv"
+        f = d / f"{name}{TAG}_preds.csv"
         if f.exists():
             return pd.read_csv(f)
     return None
@@ -48,6 +53,9 @@ def load(name):
 def main(a):
     data = {n: load(n) for n in MODELS}
     data = {n: d for n, d in data.items() if d is not None}
+    if not data:
+        print("no *_fire_smoke_preds.csv found"); return
+    print("models found:", ", ".join(data))
     ref = next(iter(data.values()))
     y_all = ref["label"].to_numpy().astype(int)
     keep = np.ones(len(ref), bool)
@@ -67,10 +75,11 @@ def main(a):
     print(f"n={len(y)} test images, B={a.B}, {'leak-free only' if a.leak_free else 'full test'}\n")
     rows = []
     for n, p in preds.items():
-        cm = np.bincount(y * 4 + p, minlength=16).reshape(4, 4)
+        cm = np.bincount(y * NC + p, minlength=NC * NC).reshape(NC, NC)
         lo, hi = np.percentile(bs[n], [2.5, 97.5])
         rows.append([n, round(macro_f1_from_cm(cm), 3), f"[{lo:.3f}, {hi:.3f}]"])
-    print(pd.DataFrame(rows, columns=["model", "macro-F1", "95% CI"]).to_string(index=False))
+    t1 = pd.DataFrame(rows, columns=["model", "macro-F1", "95% CI"])
+    print(t1.to_string(index=False))
     print("\npaired differences (A - B):")
     rows = []
     for A, B in PAIRS:
@@ -79,7 +88,11 @@ def main(a):
             lo, hi = np.percentile(d, [2.5, 97.5])
             rows.append([f"{A} - {B}", round(float(d.mean()), 3), f"[{lo:.3f}, {hi:.3f}]",
                          "REAL" if lo > 0 or hi < 0 else "noise (CI contains 0)"])
-    print(pd.DataFrame(rows, columns=["pair", "diff", "95% CI", "verdict"]).to_string(index=False))
+    t2 = pd.DataFrame(rows, columns=["pair", "diff", "95% CI", "verdict"])
+    print(t2.to_string(index=False))
+    suffix = "_leakfree" if a.leak_free else ""
+    t1.to_csv(f"representation/results/bootstrap_ci{TAG}{suffix}.csv", index=False)
+    t2.to_csv(f"representation/results/bootstrap_pairs{TAG}{suffix}.csv", index=False)
 
 
 if __name__ == "__main__":

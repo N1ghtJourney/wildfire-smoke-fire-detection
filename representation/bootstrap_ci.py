@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from representation.preds_io import TAG
+from representation.preds_io import TAG, KEEP
 
 DIRS = [Path("representation/results"), Path("baseline/results")]
 MODELS = ["random_init_probe", "ae_probe", "resnet18_probe", "byol_probe", "resnet_finetune",
@@ -21,7 +21,7 @@ PAIRS = [("ae_probe", "random_init_probe"), ("resnet18_probe", "ae_probe"),
          ("byol_probe", "resnet18_probe"), ("resnet_finetune", "byol_probe"),
          ("resnet_finetune", "resnet18_probe"),
          ("stacking", "hgb"), ("ae_probe", "stacking"), ("resnet_finetune", "stacking")]
-NC = 2
+NC = len(KEEP)
 
 
 def macro_f1_from_cm(cm):

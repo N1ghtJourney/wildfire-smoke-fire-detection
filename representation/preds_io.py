@@ -5,11 +5,9 @@ import pandas as pd
 from representation.dataset import _filter_labels
 from utils.io import load_split
 
-KEEP = [1, 2]                  # original labels: 1=smoke, 2=fire
-NAMES = ["smoke", "fire"]      # new labels 0, 1
-TAG = "_fire_smoke"            # suffix of every 2-class output file
-
-
+KEEP = [0, 1, 2]                  # original labels: 0=none, 1=smoke, 2=fire
+NAMES = ["none", "smoke", "fire"] # new labels 0, 1, 2
+TAG = "_3c"                       # suffix of every 3-class output file
 def split_df(part):
     """split_v1 rows of one part, only smoke/fire, labels remapped to 0/1."""
     return _filter_labels(load_split(part), KEEP)

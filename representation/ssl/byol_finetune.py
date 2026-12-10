@@ -39,7 +39,7 @@ def byol_loss(p, z):
 
 
 def metrics(y, p):
-    r = recall_score(y, p, average=None, labels=[0, 1], zero_division=0)
+    r = recall_score(y, p, average=None, labels=list(range(len(KEEP))), zero_division=0)
     return {"acc": float(accuracy_score(y, p)),
             "f1_macro": float(f1_score(y, p, average="macro")),
             "recall_smoke": float(r[0]), "recall_fire": float(r[1])}

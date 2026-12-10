@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np, pandas as pd
 from sklearn.metrics import accuracy_score, f1_score, recall_score
 
-from representation.preds_io import TAG, NAMES, split_df
+from representation.preds_io import TAG, NAMES, KEEP, split_df
 
 R = Path(sys.argv[1] if len(sys.argv) > 1 else "representation/results")
 FILES = [f"autoencoder_best{TAG}.pt", f"autoencoder_run{TAG}.json",
@@ -35,7 +35,7 @@ for name, label in MODELS.items():
     if n_test is None:
         n_test = len(d)
     lf = d[d.leak_free == True]
-    rec = recall_score(d.label, d.pred, average=None, labels=[0, 1], zero_division=0)
+    rec = recall_score(d.label, d.pred, average=None, labels=list(range(len(KEEP))), zero_division=0)
     f, fl = f1_score(d.label, d.pred, average="macro"), f1_score(lf.label, lf.pred, average="macro")
     note = []
     if len(d) != n_test: note.append(f"rows {len(d)}!={n_test}")

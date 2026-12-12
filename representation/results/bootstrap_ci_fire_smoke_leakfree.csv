@@ -1,0 +1,6 @@
+model,macro-F1,95% CI
+random_init_probe,0.89,"[0.858, 0.920]"
+ae_probe,0.888,"[0.855, 0.917]"
+resnet18_probe,0.929,"[0.905, 0.954]"
+byol_probe,0.917,"[0.891, 0.944]"
+resnet_finetune,0.948,"[0.926, 0.969]"

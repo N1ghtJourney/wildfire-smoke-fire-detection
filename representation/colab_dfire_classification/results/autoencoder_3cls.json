@@ -1,0 +1,1 @@
+{"model": "conv_autoencoder", "classes": ["fire", "smoke", "neither"], "latent": 256, "epochs": 30, "seed": 42, "knn7": 0.7832286995375771, "linear_probe": 0.679839425278791}

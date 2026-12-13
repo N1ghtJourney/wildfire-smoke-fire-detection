@@ -4,32 +4,23 @@ Usage : python -m baseline.ensembles --quick
 """
 import argparse
 import time
-from pathlib import Path
 
 import numpy as np
 from sklearn.decomposition import PCA
 from sklearn.ensemble import (HistGradientBoostingClassifier,
                               RandomForestClassifier)
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import accuracy_score, f1_score, recall_score
 from sklearn.model_selection import StratifiedGroupKFold
 from sklearn.preprocessing import StandardScaler
 from sklearn.utils.class_weight import compute_sample_weight
 
-from utils.io import load_split, save_predictions, CLASS_NAMES
+from baseline.common import CLASSES, OUT, charger, evaluer, vers_4_colonnes
+from utils.io import save_predictions
 from utils.logging import set_seed, log_run
 
 SEED = 42
-PROC = Path("data/processed")
-OUT = Path("baseline/results")
 PCA_DIM = 200
 NOMS = ["logreg", "rf", "hgb"]
-
-
-def charger(nom):
-    H = np.load(PROC / f"{nom}_hog.npy")
-    C = np.load(PROC / f"{nom}_color.npy")
-    return np.hstack([H, C]), np.load(PROC / f"{nom}_y.npy")
 
 
 def make(nom):
@@ -54,24 +45,13 @@ def fit_model(nom, X, y):
 
 
 def oof_probs(nom, X, y, groups):
-    """Predictions out-of-fold : chaque image est predite par un modele
-    qui ne l'a jamais vue (plis par groupe, sans quasi-doublons)."""
-    oof = np.zeros((len(X), 4))
+    """Predictions out-of-fold, plis par groupe (pas de quasi-doublons
+    des deux cotes d'un pli)."""
+    oof = np.zeros((len(X), len(CLASSES)))
     cv = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=SEED)
     for tr, va in cv.split(X, y, groups):
         oof[va] = fit_model(nom, X[tr], y[tr]).predict_proba(X[va])
     return oof
-
-
-def evaluer(nom, y, pred):
-    m = {"acc": accuracy_score(y, pred),
-         "f1_macro": f1_score(y, pred, average="macro")}
-    rec = recall_score(y, pred, average=None, labels=[0, 1, 2, 3])
-    for n, r in zip(CLASS_NAMES, rec):
-        m[f"recall_{n}"] = float(r)
-    print(f"  [{nom}] acc={m['acc']:.3f} F1={m['f1_macro']:.3f} "
-          f"rappels={[round(float(r), 2) for r in rec]}")
-    return {k: float(v) for k, v in m.items()}
 
 
 def main():
@@ -81,12 +61,13 @@ def main():
     set_seed(SEED)
     t0 = time.time()
 
-    Xtr, ytr = charger("train")
-    Xva, yva = charger("val")
-    Xte, yte = charger("test")
-    groups = load_split("train")["group_id"].to_numpy()
+    Xtr, ytr, dtr = charger("train")
+    Xva, yva, dva = charger("val")
+    Xte, yte, dte = charger("test")
+    groups = dtr["group_id"].to_numpy()
+    print("classes :", CLASSES, "| images train :", len(ytr))
     if quick:
-        idx = np.random.RandomState(SEED).choice(len(Xtr), 3000,
+        idx = np.random.RandomState(SEED).choice(len(Xtr), 2000,
                                                  replace=False)
         Xtr, ytr, groups = Xtr[idx], ytr[idx], groups[idx]
 
@@ -97,7 +78,6 @@ def main():
     Ztr, Zva, Zte = f(Xtr), f(Xva), f(Xte)
 
     suffixe = "_quick" if quick else ""
-    dva, dte = load_split("val"), load_split("test")
     oof, pva, pte, metrics = {}, {}, {}, {}
 
     for nom in NOMS:
@@ -106,17 +86,21 @@ def main():
         if nom == "rf":
             print(f"  erreur OOB (RF) = {1 - m.oob_score_:.3f}")
         pva[nom], pte[nom] = m.predict_proba(Zva), m.predict_proba(Zte)
-        metrics[nom] = {"val": evaluer("val", yva, pva[nom].argmax(1)),
-                        "test": evaluer("test", yte, pte[nom].argmax(1))}
+        v4, t4 = (vers_4_colonnes(pva[nom], CLASSES),
+                  vers_4_colonnes(pte[nom], CLASSES))
+        metrics[nom] = {"val": evaluer("val", yva, v4.argmax(1)),
+                        "test": evaluer("test", yte, t4.argmax(1))}
         oof[nom] = oof_probs(nom, Ztr, ytr, groups)
-        save_predictions(dva, pva[nom], nom + suffixe + "_val", OUT, SEED)
-        save_predictions(dte, pte[nom], nom + suffixe, OUT, SEED)
+        save_predictions(dva, v4, nom + suffixe + "_val", OUT, SEED)
+        save_predictions(dte, t4, nom + suffixe, OUT, SEED)
 
     print(f"\n== stacking ==  ({time.time() - t0:.0f} s)")
     meta = LogisticRegression(C=1.0, max_iter=500, class_weight="balanced")
     meta.fit(np.hstack([oof[n] for n in NOMS]), ytr)
-    sva = meta.predict_proba(np.hstack([pva[n] for n in NOMS]))
-    ste = meta.predict_proba(np.hstack([pte[n] for n in NOMS]))
+    sva = vers_4_colonnes(
+        meta.predict_proba(np.hstack([pva[n] for n in NOMS])), CLASSES)
+    ste = vers_4_colonnes(
+        meta.predict_proba(np.hstack([pte[n] for n in NOMS])), CLASSES)
     metrics["stacking"] = {"val": evaluer("val", yva, sva.argmax(1)),
                            "test": evaluer("test", yte, ste.argmax(1))}
     save_predictions(dva, sva, "stacking" + suffixe + "_val", OUT, SEED)
@@ -124,6 +108,7 @@ def main():
 
     log_run(OUT, "ensembles" + suffixe,
             {"seed": SEED, "pca": PCA_DIM, "base": NOMS, "quick": quick,
+             "classes": CLASSES,
              "cv": "StratifiedGroupKFold(5) par group_id"}, metrics)
     print("\nTermine. Resultats dans", OUT)
 

@@ -1,0 +1,34 @@
+{
+  "name": "dinov2_vits14_probe_3c",
+  "time": "2026-12-13 20:15:30",
+  "params": {
+    "C": 0.01,
+    "class_weight": "balanced",
+    "encoder": "dinov2_vits14 frozen",
+    "seed": 42,
+    "classes": "none,smoke,fire"
+  },
+  "metrics": {
+    "val": {
+      "acc": 0.867579908675799,
+      "f1_macro": 0.8356438243214236,
+      "recall_none": 0.9202846975088967,
+      "recall_smoke": 0.7637231503579952,
+      "recall_fire": 0.9457831325301205
+    },
+    "test": {
+      "acc": 0.6785566155122356,
+      "f1_macro": 0.6885207530375931,
+      "recall_none": 0.6576512455516014,
+      "recall_smoke": 0.7091775923718713,
+      "recall_fire": 0.7005988023952096
+    },
+    "test_leak_free": {
+      "acc": 0.791134989926125,
+      "f1_macro": 0.770433876911606,
+      "recall_none": 0.8292383292383292,
+      "recall_smoke": 0.75,
+      "recall_fire": 0.7251908396946565
+    }
+  }
+}

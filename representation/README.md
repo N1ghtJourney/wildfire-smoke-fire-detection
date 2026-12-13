@@ -41,3 +41,14 @@ Three further fine-tuning runs (`resnet_finetune_3c_s1..s3`) give test Macro-F1 
 
 ## CBIR (queries = test, index = train)
 See `results/cbir_3c.csv` (P@1/5/10 and mAP for AE, ImageNet and random-init embeddings).
+
+## Extra experiment: frozen DINOv2 ViT-S/14
+    python -m representation.vit_probe
+
+| Model (frozen + LogReg) | Val Macro-F1 | Test Macro-F1 | Test leak-free |
+|---|---|---|---|
+| ResNet18 ImageNet | 0.763 | 0.721 | 0.747 |
+| DINOv2 ViT-S/14 | 0.836 | 0.689 | 0.770 |
+
+DINOv2 is higher on val and leak-free, but lower on the full test set.
+The fine-tuned ResNet18 remains the best model (0.845 / 0.786 / 0.836).

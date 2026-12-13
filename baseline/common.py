@@ -8,7 +8,7 @@ from utils.io import load_split, CLASS_NAMES
 
 # ===== SEUL ENDROIT A CHANGER =====
 # Codes de M1 : 0 none, 1 smoke, 2 fire, 3 both
-CLASSES = [1, 2]          # etape 1 : smoke + fire
+CLASSES = [0, 1, 2]       # none + smoke + fire
 # CLASSES = [0, 1, 2]     # etape 2 : on rajoute none
 # ==================================
 

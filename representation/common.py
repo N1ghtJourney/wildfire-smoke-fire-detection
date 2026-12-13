@@ -1,4 +1,4 @@
-import random, shutil
+import os, random, shutil
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np, pandas as pd, torch
@@ -9,7 +9,7 @@ SEED = 42
 ROOT = Path('/content/drive/MyDrive/D-Fire')
 SRC = ROOT / 'D-Fire-Classification'
 LOCAL = Path('/content/data')
-OUT = Path('/content/drive/MyDrive/M3_results')
+OUT = Path(os.environ.get('M3_OUT', '/content/drive/MyDrive/M3_results_colab'))
 
 def get_classes(n): return ['fire', 'smoke'] if n == 2 else ['fire', 'smoke', 'neither']
 def suffix(n): return '' if n == 2 else '_3cls'

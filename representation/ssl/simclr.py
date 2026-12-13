@@ -1,6 +1,6 @@
 import sys, json, argparse
 from pathlib import Path
-sys.path.append(str(Path(__file__).resolve().parent))
+sys.path.append(str(Path(__file__).resolve().parent.parent))
 import numpy as np, torch
 from torch import nn
 from torch.utils.data import DataLoader, Dataset

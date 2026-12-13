@@ -18,7 +18,8 @@ sys.path.append(str(Path(__file__).resolve().parent))
 import numpy as np, torch
 from torch.utils.data import DataLoader, Dataset
 from torchvision.models import resnet50, ResNet50_Weights
-from PIL import Image
+from PIL import Image, ImageFile
+ImageFile.LOAD_TRUNCATED_IMAGES = True
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt

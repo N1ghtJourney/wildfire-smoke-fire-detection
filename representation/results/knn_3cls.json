@@ -1,0 +1,1 @@
+{"model": "resnet50_imagenet_v2", "k": 7, "metric": "cosine", "classes": ["fire", "smoke", "neither"], "val_macro_f1_with_synth": 0.9093075504942671, "val_macro_f1_without_synth": 0.9251232506868035}

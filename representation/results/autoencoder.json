@@ -1,0 +1,1 @@
+{"model": "conv_autoencoder", "latent": 256, "epochs": 30, "seed": 42, "knn7": 0.8608056484290951, "linear_probe": 0.8600785896346643}

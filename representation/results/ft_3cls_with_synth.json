@@ -1,0 +1,1 @@
+{"model": "resnet50_ft", "classes": ["fire", "smoke", "neither"], "tag": "with_synth", "seed": 42, "lr": 0.0001, "batch": 32, "epochs": 5, "val_macro_f1": 0.930745695919429}

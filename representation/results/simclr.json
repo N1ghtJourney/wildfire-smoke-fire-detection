@@ -1,0 +1,1 @@
+{"model": "simclr_resnet18", "epochs": 50, "batch": 256, "temp": 0.5, "seed": 42, "knn7": 0.9130472847269575, "linear_probe": 0.910342524448029}

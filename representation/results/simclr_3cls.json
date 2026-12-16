@@ -1,0 +1,1 @@
+{"model": "simclr_resnet18", "classes": ["fire", "smoke", "neither"], "epochs_trained": 40, "epochs_planned": 50, "note": "session interrupted at epoch 41, checkpoint from epoch 40", "batch": 256, "temp": 0.5, "seed": 42, "knn7": 0.8549952154677865, "linear_probe": 0.7951435580880957}

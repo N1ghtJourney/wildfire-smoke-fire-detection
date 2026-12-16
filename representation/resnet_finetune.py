@@ -1,106 +1,77 @@
+import sys, json, argparse
+from pathlib import Path
+sys.path.append(str(Path(__file__).resolve().parent))
+import torch
+from torch import nn
+from torch.utils.data import DataLoader, Dataset
+from torchvision import transforms as T
+from torchvision.models import resnet50, ResNet50_Weights
+from PIL import Image
+from sklearn.metrics import classification_report, confusion_matrix, f1_score
+from common import *
 
-"""representation/resnet_finetune.py - ResNet18 fine-tuning on split_v1 (M3)."""
-import argparse, os
-import numpy as np, torch, torch.nn as nn
-from torchvision import models, transforms
-from sklearn.metrics import accuracy_score, f1_score, recall_score
+class LabelDS(Dataset):
+    def __init__(self, df, t, classes): self.df, self.t, self.classes = df, t, classes
+    def __len__(self): return len(self.df)
+    def __getitem__(self, i):
+        img = Image.open(LOCAL / self.df.image_path[i]).convert('RGB')
+        return self.t(img), self.classes.index(self.df.label[i])
 
-from representation.dataset import make_loader, class_weights
-from utils.io import load_split, save_predictions
-from utils.logging import set_seed, log_run
+def run_ft(n_classes, use_synth=True, epochs=5):
+    device = 'cuda'
+    classes, suf = get_classes(n_classes), suffix(n_classes)
+    tag = 'with_synth' if use_synth else 'real_only'
+    dfs = load_splits(classes); copy_images(dfs)
+    train_df = dfs['train']
+    if not use_synth:
+        # TODO: check the real column name in labels.csv that marks synthetic images
+        assert 'data_source' in train_df.columns, "adapt this filter to the labels.csv column"
+        train_df = train_df[train_df.data_source == 'original']
+    train_df = train_df.reset_index(drop=True)
 
-MEAN, STD = [0.485, 0.456, 0.406], [0.229, 0.224, 0.225]
-OUT = "representation/results"
+    weights = ResNet50_Weights.IMAGENET1K_V2
+    mean, std = [0.485, 0.456, 0.406], [0.229, 0.224, 0.225]
+    train_tf = T.Compose([T.RandomResizedCrop(224, scale=(0.7, 1.0)), T.RandomHorizontalFlip(),
+                          T.ColorJitter(0.2, 0.2, 0.2), T.ToTensor(), T.Normalize(mean, std)])
+    val_dl = DataLoader(LabelDS(dfs['validation'], weights.transforms(), classes), 64, num_workers=2)
 
+    set_seed()
+    dl = DataLoader(LabelDS(train_df, train_tf, classes), 32, shuffle=True, num_workers=2)
+    net = resnet50(weights=weights); net.fc = nn.Linear(2048, len(classes)); net.to(device)
+    n = train_df.label.value_counts()
+    w = torch.tensor([len(train_df) / (len(classes) * n[c]) for c in classes],
+                     dtype=torch.float, device=device)
+    loss_fn = nn.CrossEntropyLoss(weight=w)
+    opt = torch.optim.AdamW(net.parameters(), lr=1e-4, weight_decay=1e-4)
+    scaler = torch.amp.GradScaler('cuda')
 
-def metrics(y, p):
-    r = recall_score(y, p, average=None, labels=[0, 1, 2, 3], zero_division=0)
-    return {"acc": float(accuracy_score(y, p)),
-            "f1_macro": float(f1_score(y, p, average="macro")),
-            "recall_none": float(r[0]), "recall_smoke": float(r[1]),
-            "recall_fire": float(r[2]), "recall_both": float(r[3])}
+    best, best_P, best_G = 0, None, None
+    for epoch in range(epochs):
+        net.train()
+        for x, t in dl:
+            x, t = x.to(device), t.to(device)
+            opt.zero_grad()
+            with torch.amp.autocast('cuda'):
+                loss = loss_fn(net(x), t)
+            scaler.scale(loss).backward(); scaler.step(opt); scaler.update()
+        net.eval(); P_, G_ = [], []
+        with torch.no_grad():
+            for x, t in val_dl:
+                P_ += net(x.to(device)).argmax(1).cpu().tolist(); G_ += t.tolist()
+        f1 = f1_score(G_, P_, average='macro')
+        print(f"[{tag}] epoch {epoch+1}  val macro-F1 = {f1:.4f}")
+        if f1 > best:   # model selection on validation only
+            best, best_P, best_G = f1, P_.copy(), G_
+            torch.save(net.state_dict(), OUT / f'resnet50_ft{suf}_{tag}.pt')
+    print(classification_report(best_G, best_P, target_names=classes, digits=4))
+    print(confusion_matrix(best_G, best_P))
+    json.dump({'model': 'resnet50_ft', 'classes': classes, 'tag': tag, 'seed': SEED, 'lr': 1e-4,
+               'batch': 32, 'epochs': epochs, 'val_macro_f1': best}, open(OUT / f'ft{suf}_{tag}.json', 'w'))
+    return best
 
-
-def main(a):
-    set_seed(a.seed)
-    dev = "cuda" if torch.cuda.is_available() else "cpu"
-    print("device", dev, flush=True)
-    tr_tf = transforms.Compose([
-        transforms.Resize((224, 224)), transforms.RandomHorizontalFlip(),
-        transforms.ColorJitter(0.2, 0.2, 0.2), transforms.ToTensor(),
-        transforms.Normalize(MEAN, STD)])
-    ev_tf = transforms.Compose([
-        transforms.Resize((224, 224)), transforms.ToTensor(),
-        transforms.Normalize(MEAN, STD)])
-    kw = dict(batch_size=a.bs, num_workers=2)
-    tl = make_loader("train", transform=tr_tf, shuffle=True, **kw)
-    vl = make_loader("val", transform=ev_tf, shuffle=False, **kw)
-    tel = make_loader("test", transform=ev_tf, shuffle=False, **kw)
-
-    m = models.resnet18(weights="IMAGENET1K_V1")
-    m.fc = nn.Linear(512, 4)
-    m.to(dev)
-    loss_fn = nn.CrossEntropyLoss(weight=class_weights().to(dev))
-
-    ck_dir = a.ckpt_dir; os.makedirs(ck_dir, exist_ok=True)
-    last, best_pt = f"{ck_dir}/resnet_last.pt", f"{ck_dir}/resnet_best.pt"
-    start, best, hist = 0, -1.0, []
-    if a.resume and os.path.exists(last):
-        s = torch.load(last, map_location=dev)
-        m.load_state_dict(s["model"]); start = s["epoch"] + 1
-        best, hist = s["best"], s["hist"]
-        print("resumed from epoch", start, flush=True)
-
-    def run(loader, opt=None):
-        m.train(opt is not None); ys, ps, pr = [], [], []
-        with torch.set_grad_enabled(opt is not None):
-            for x, y in loader:
-                x, y = x.to(dev), y.to(dev)
-                o = m(x); l = loss_fn(o, y)
-                if opt: opt.zero_grad(); l.backward(); opt.step()
-                ys += y.tolist(); ps += o.argmax(1).tolist()
-                pr.append(torch.softmax(o, 1).detach().cpu().numpy())
-        return np.array(ys), np.array(ps), np.concatenate(pr)
-
-    for ep in range(start, a.epochs):
-        frozen = ep < a.freeze_epochs
-        for n, p in m.named_parameters():
-            p.requires_grad = (not frozen) or n.startswith("fc")
-        lr = a.lr_head if frozen else a.lr_full
-        opt = torch.optim.Adam([p for p in m.parameters() if p.requires_grad], lr=lr)
-        run(tl, opt)
-        y, p, _ = run(vl)
-        f1 = f1_score(y, p, average="macro")
-        hist.append({"epoch": ep + 1, "val_f1_macro": float(f1), "lr": lr})
-        print(f"epoch {ep+1}/{a.epochs} lr={lr} val F1 macro {f1:.4f}", flush=True)
-        if f1 > best:
-            best = f1; torch.save(m.state_dict(), best_pt)
-        torch.save({"model": m.state_dict(), "epoch": ep, "best": best, "hist": hist}, last)
-
-    # evaluation finale: meilleur epoch (choisi sur val), test une seule fois
-    m.load_state_dict(torch.load(best_pt, map_location=dev))
-    vdf, tdf = load_split("val"), load_split("test")
-    yv, pv, prv = run(vl)
-    yt, pt, prt = run(tel)
-    save_predictions(vdf, prv, "resnet_finetune_val", OUT, a.seed)
-    save_predictions(tdf, prt, "resnet_finetune", OUT, a.seed)
-    lf = tdf["leak_free"].values.astype(bool)
-    res = {"val": metrics(yv, pv), "test": metrics(yt, pt),
-           "test_leak_free": metrics(yt[lf], pt[lf]),
-           "best_val_f1_macro": float(best), "history": hist}
-    log_run(OUT, "resnet_finetune", vars(a), res)
-    print("TEST F1 macro", res["test"]["f1_macro"],
-          "| leak_free", res["test_leak_free"]["f1_macro"], flush=True)
-
-
-if __name__ == "__main__":
-    p = argparse.ArgumentParser()
-    p.add_argument("--epochs", type=int, default=8)
-    p.add_argument("--freeze_epochs", type=int, default=2)
-    p.add_argument("--bs", type=int, default=64)
-    p.add_argument("--lr_head", type=float, default=1e-3)
-    p.add_argument("--lr_full", type=float, default=1e-4)
-    p.add_argument("--seed", type=int, default=42)
-    p.add_argument("--ckpt_dir", default="/content/drive/MyDrive/m3_results/ckpt")
-    p.add_argument("--resume", action="store_true")
-    main(p.parse_args())
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--num-classes', type=int, default=3)
+    ap.add_argument('--no-synth', action='store_true')
+    a = ap.parse_args()
+    run_ft(a.num_classes, use_synth=not a.no_synth)

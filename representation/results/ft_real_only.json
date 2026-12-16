@@ -1,0 +1,1 @@
+{"model": "resnet50_ft", "synthetic": false, "seed": 42, "lr": 0.0001, "batch": 32, "epochs": 5, "val_macro_f1": 0.9624857630979499}

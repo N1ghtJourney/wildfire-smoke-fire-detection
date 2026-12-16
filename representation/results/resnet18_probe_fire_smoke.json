@@ -1,0 +1,31 @@
+{
+  "name": "resnet18_probe_fire_smoke",
+  "time": "2026-12-10 01:19:24",
+  "params": {
+    "C": 0.01,
+    "class_weight": "balanced",
+    "encoder": "imagenet",
+    "seed": 42,
+    "classes": "smoke,fire"
+  },
+  "metrics": {
+    "val": {
+      "acc": 0.9442231075697212,
+      "f1_macro": 0.9048180125275098,
+      "recall_smoke": 0.951073985680191,
+      "recall_fire": 0.9096385542168675
+    },
+    "test": {
+      "acc": 0.967196819085487,
+      "f1_macro": 0.941464911213495,
+      "recall_smoke": 0.9773539928486293,
+      "recall_fire": 0.9161676646706587
+    },
+    "test_leak_free": {
+      "acc": 0.9555555555555556,
+      "f1_macro": 0.9293696634856856,
+      "recall_smoke": 0.9705882352941176,
+      "recall_fire": 0.8931297709923665
+    }
+  }
+}

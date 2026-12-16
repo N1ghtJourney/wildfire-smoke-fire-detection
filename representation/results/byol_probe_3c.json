@@ -1,0 +1,71 @@
+{
+  "name": "byol_probe_3c",
+  "time": "2026-12-10 11:45:55",
+  "params": {
+    "init": "imagenet",
+    "epochs": 8,
+    "bs": 128,
+    "lr": 0.0001,
+    "tau": 0.99,
+    "workers": 2,
+    "seed": 42,
+    "ckpt_dir": "representation/results/ckpt_byol_3c",
+    "resume": false,
+    "C": 0.01,
+    "class_weight": "balanced"
+  },
+  "metrics": {
+    "val": {
+      "acc": 0.8065587380655874,
+      "f1_macro": 0.7846075397799455,
+      "recall_smoke": 0.8825622775800712,
+      "recall_fire": 0.6539379474940334
+    },
+    "test": {
+      "acc": 0.6321028618830361,
+      "f1_macro": 0.6750785327309824,
+      "recall_smoke": 0.5665480427046263,
+      "recall_fire": 0.6948748510131109
+    },
+    "test_leak_free": {
+      "acc": 0.7427803895231699,
+      "f1_macro": 0.7416425549195637,
+      "recall_smoke": 0.757985257985258,
+      "recall_fire": 0.6966911764705882
+    },
+    "history": [
+      {
+        "epoch": 1,
+        "byol_loss": 1.4734535268012514
+      },
+      {
+        "epoch": 2,
+        "byol_loss": 0.6316702242227311
+      },
+      {
+        "epoch": 3,
+        "byol_loss": 0.37927305032598213
+      },
+      {
+        "epoch": 4,
+        "byol_loss": 0.27528464810011233
+      },
+      {
+        "epoch": 5,
+        "byol_loss": 0.22417693743680386
+      },
+      {
+        "epoch": 6,
+        "byol_loss": 0.19747763190497744
+      },
+      {
+        "epoch": 7,
+        "byol_loss": 0.1715045081491166
+      },
+      {
+        "epoch": 8,
+        "byol_loss": 0.16102701615779957
+      }
+    ]
+  }
+}

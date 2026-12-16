@@ -1,0 +1,53 @@
+{
+  "name": "resnet_finetune_fire_smoke",
+  "time": "2026-12-10 06:38:49",
+  "params": {
+    "epochs": 3,
+    "freeze_epochs": 1,
+    "bs": 64,
+    "workers": 0,
+    "lr_head": 0.001,
+    "lr_full": 0.0001,
+    "seed": 42,
+    "ckpt_dir": "representation/results/ckpt_fire_smoke",
+    "resume": true
+  },
+  "metrics": {
+    "val": {
+      "acc": 0.9561752988047809,
+      "f1_macro": 0.9261784444266197,
+      "recall_smoke": 0.954653937947494,
+      "recall_fire": 0.963855421686747
+    },
+    "test": {
+      "acc": 0.9751491053677932,
+      "f1_macro": 0.9556552357677992,
+      "recall_smoke": 0.9821215733015495,
+      "recall_fire": 0.9401197604790419
+    },
+    "test_leak_free": {
+      "acc": 0.9674074074074074,
+      "f1_macro": 0.9484990150653386,
+      "recall_smoke": 0.9761029411764706,
+      "recall_fire": 0.9312977099236641
+    },
+    "best_val_f1_macro": 0.9261784444266197,
+    "history": [
+      {
+        "epoch": 1,
+        "val_f1_macro": 0.8751399079716453,
+        "lr": 0.001
+      },
+      {
+        "epoch": 2,
+        "val_f1_macro": 0.9195862409788433,
+        "lr": 0.0001
+      },
+      {
+        "epoch": 3,
+        "val_f1_macro": 0.9261784444266197,
+        "lr": 0.0001
+      }
+    ]
+  }
+}

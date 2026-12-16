@@ -1,0 +1,31 @@
+{
+  "name": "ae_probe_fire_smoke",
+  "time": "2026-12-10 01:06:46",
+  "params": {
+    "C": 0.001,
+    "class_weight": "balanced",
+    "encoder": "ae",
+    "seed": 42,
+    "classes": "smoke,fire"
+  },
+  "metrics": {
+    "val": {
+      "acc": 0.9183266932270916,
+      "f1_macro": 0.8652825322851962,
+      "recall_smoke": 0.9260143198090692,
+      "recall_fire": 0.8795180722891566
+    },
+    "test": {
+      "acc": 0.9473161033797217,
+      "f1_macro": 0.9064286228240592,
+      "recall_smoke": 0.964243146603099,
+      "recall_fire": 0.8622754491017964
+    },
+    "test_leak_free": {
+      "acc": 0.9288888888888889,
+      "f1_macro": 0.8876342146880116,
+      "recall_smoke": 0.9522058823529411,
+      "recall_fire": 0.8320610687022901
+    }
+  }
+}

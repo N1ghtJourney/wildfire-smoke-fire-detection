@@ -20,3 +20,16 @@ __pycache__/
 .DS_Store
 .vscode/
 .idea/
+representation/results/*.npz
+representation/results/*.pt
+colab_pack.zip
+representation/results/ckpt_fire_smoke/
+representation/results/ckpt_byol_fire_smoke/
+colab_pack_3c.zip
+colab_pack_small.zip
+colab_pack_small.zip
+representation/results/ckpt_3c/
+representation/results/ckpt_byol_3c/
+representation/results/ckpt_3c_v2/
+representation/results/ckpt_3c_s*/
+representation/results/cbir_cache/

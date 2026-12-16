@@ -1,0 +1,8 @@
+model,acc,f1_macro,f1_leak_free
+ResNet18 random-init + LogReg,0.949,0.909,0.89
+Autoencoder + LogReg,0.947,0.906,0.888
+ResNet18 ImageNet frozen + LogReg,0.967,0.941,0.929
+BYOL (ImageNet+SSL) + LogReg,0.961,0.93,0.917
+ResNet18 fine-tune,0.975,0.956,0.948
+ae_nearest_centroid,0.933,0.881,0.861
+ae_knn_k5,0.942,0.886,0.857

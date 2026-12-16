@@ -1,0 +1,38 @@
+{
+  "name": "random_init_probe_fire_smoke",
+  "time": "2026-12-10 08:15:12",
+  "params": {
+    "init": "random",
+    "epochs": 0,
+    "bs": 128,
+    "lr": 0.0001,
+    "tau": 0.99,
+    "workers": 2,
+    "seed": 42,
+    "ckpt_dir": "representation/results/ckpt_byol_fire_smoke",
+    "resume": false,
+    "C": 0.01,
+    "class_weight": "balanced"
+  },
+  "metrics": {
+    "val": {
+      "acc": 0.9243027888446215,
+      "f1_macro": 0.8730323542527771,
+      "recall_smoke": 0.9343675417661098,
+      "recall_fire": 0.8734939759036144
+    },
+    "test": {
+      "acc": 0.9493041749502982,
+      "f1_macro": 0.9086748725068753,
+      "recall_smoke": 0.9690107270560191,
+      "recall_fire": 0.8502994011976048
+    },
+    "test_leak_free": {
+      "acc": 0.9318518518518518,
+      "f1_macro": 0.8904375441072689,
+      "recall_smoke": 0.9595588235294118,
+      "recall_fire": 0.816793893129771
+    },
+    "history": []
+  }
+}

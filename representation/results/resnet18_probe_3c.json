@@ -1,0 +1,31 @@
+{
+  "name": "resnet18_probe_3c",
+  "time": "2026-12-10 10:55:53",
+  "params": {
+    "C": 0.01,
+    "class_weight": "balanced",
+    "encoder": "imagenet",
+    "seed": 42,
+    "classes": "smoke,fire"
+  },
+  "metrics": {
+    "val": {
+      "acc": 0.7816521378165214,
+      "f1_macro": 0.7630372392258084,
+      "recall_smoke": 0.8519572953736655,
+      "recall_fire": 0.6443914081145584
+    },
+    "test": {
+      "acc": 0.7075902115304853,
+      "f1_macro": 0.7207965105169213,
+      "recall_smoke": 0.7615658362989324,
+      "recall_fire": 0.5923718712753278
+    },
+    "test_leak_free": {
+      "acc": 0.748153122901276,
+      "f1_macro": 0.7469464385084006,
+      "recall_smoke": 0.816953316953317,
+      "recall_fire": 0.6286764705882353
+    }
+  }
+}

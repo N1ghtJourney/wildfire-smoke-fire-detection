@@ -1,0 +1,6 @@
+pair,diff,95% CI,verdict
+ae_probe - random_init_probe,-0.005,"[-0.028, 0.019]",noise (CI contains 0)
+resnet18_probe - ae_probe,0.122,"[0.097, 0.151]",REAL
+byol_probe - resnet18_probe,-0.046,"[-0.070, -0.023]",REAL
+resnet_finetune - byol_probe,0.111,"[0.090, 0.133]",REAL
+resnet_finetune - resnet18_probe,0.065,"[0.043, 0.086]",REAL

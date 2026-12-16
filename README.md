@@ -22,7 +22,7 @@ Run every script from the project root (`python data/split.py`).
 
 ## Dataset
 D-Fire: 21,527 images with YOLO bounding boxes (class 0 = smoke, 1 = fire).
-Source: https://github.com/gaiasd/DFireDataset
+Source: https://www.kaggle.com/datasets/sayedgamal99/smoke-fire-detection-yolo
 License: see the official repository (secondary sources report CC0 1.0).
 The data is NOT in this repo. Download it and place it at:
 

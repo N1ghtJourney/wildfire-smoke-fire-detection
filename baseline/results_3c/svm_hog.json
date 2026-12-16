@@ -1,0 +1,34 @@
+{
+  "name": "svm_hog",
+  "time": "2026-12-14 00:30:30",
+  "params": {
+    "C": 10,
+    "gamma": "scale",
+    "kernel": "rbf",
+    "pca": 200,
+    "class_weight": "balanced",
+    "seed": 42,
+    "quick": false,
+    "classes": [
+      0,
+      1,
+      2
+    ]
+  },
+  "metrics": {
+    "val": {
+      "acc": 0.7700290577002906,
+      "f1_macro": 0.7279789276513661,
+      "recall_none": 0.8911032028469751,
+      "recall_smoke": 0.5990453460620525,
+      "recall_fire": 0.608433734939759
+    },
+    "test": {
+      "acc": 0.6623807548734965,
+      "f1_macro": 0.644748560685814,
+      "recall_none": 0.7814946619217081,
+      "recall_smoke": 0.47794994040524436,
+      "recall_fire": 0.5868263473053892
+    }
+  }
+}

@@ -1,0 +1,20 @@
+# demo/connect.yaml - OPTIONAL overrides. Leave everything as is and the demo scans the folders by itself.
+# Run  python demo/check_connections.py  to see what was found.
+
+checkpoints_dir: representation/checkpoints   # every best*.pth found here becomes a live model
+checkpoint: ""                                # or force one file, e.g. representation/checkpoints/resnet18_best.pth
+arch: auto                                    # auto | resnet18 | resnet34 | resnet50
+img_size: 224
+class_permutation: null                       # e.g. [3, 0, 1, 2] if the checkpoint uses the teammate's class order
+finetuned_preds_name: ""                      # name in <name>_preds.csv whose scores are shown for the checkpoint
+
+preds_dirs: [baseline/results, representation/results]   # where *_preds.csv files are written by save_predictions
+exclude_preds_containing: ["_quick"]
+figures_dir: evaluation/results               # PNG figures shown in the "Evaluation figures" tab
+
+# A teammate's own code can be plugged in without touching the app:
+# custom_backends:
+#   - name: "Stacking (HOG + color)"
+#     callable: "baseline.demo_hook:predict_image"   # function(PIL.Image) -> 4 probabilities [none, smoke, fire only, fire + smoke]
+#     preds_name: "stacking"
+custom_backends: []

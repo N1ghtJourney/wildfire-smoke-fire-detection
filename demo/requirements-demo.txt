@@ -1,0 +1,9 @@
+streamlit>=1.40
+joblib
+scikit-learn
+numpy
+pandas
+pillow
+torch
+torchvision
+pyyaml

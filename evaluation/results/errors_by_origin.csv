@@ -1,0 +1,51 @@
+model,group,n,error_rate
+HOG+SVM,official_test,621,0.3784
+HOG+SVM,official_train,2011,0.3655
+HOG+SVM,official_val,444,0.3559
+HOG+SVM,leak_free=False,1084,0.3432
+HOG+SVM,leak_free=True,1992,0.3795
+Logistic regression,official_test,621,0.4283
+Logistic regression,official_train,2011,0.4485
+Logistic regression,official_val,444,0.4009
+Logistic regression,leak_free=False,1084,0.3423
+Logistic regression,leak_free=True,1992,0.4895
+Random forest,official_test,621,0.409
+Random forest,official_train,2011,0.4013
+Random forest,official_val,444,0.4144
+Random forest,leak_free=False,1084,0.286
+Random forest,leak_free=True,1992,0.4694
+HistGradBoosting,official_test,621,0.3881
+HistGradBoosting,official_train,2011,0.3784
+HistGradBoosting,official_val,444,0.3536
+HistGradBoosting,leak_free=False,1084,0.2666
+HistGradBoosting,leak_free=True,1992,0.4367
+Stacking,official_test,621,0.4267
+Stacking,official_train,2011,0.4406
+Stacking,official_val,444,0.4144
+Stacking,leak_free=False,1084,0.4068
+Stacking,leak_free=True,1992,0.4488
+ResNet18 random init + LR,official_test,621,0.4316
+ResNet18 random init + LR,official_train,2011,0.4177
+ResNet18 random init + LR,official_val,444,0.4189
+ResNet18 random init + LR,leak_free=False,1084,0.3635
+ResNet18 random init + LR,leak_free=True,1992,0.4518
+Autoencoder + LR,official_test,621,0.475
+Autoencoder + LR,official_train,2011,0.4993
+Autoencoder + LR,official_val,444,0.473
+Autoencoder + LR,leak_free=False,1084,0.5673
+Autoencoder + LR,leak_free=True,1992,0.4488
+ResNet18 frozen + LR,official_test,621,0.3285
+ResNet18 frozen + LR,official_train,2011,0.2919
+ResNet18 frozen + LR,official_val,444,0.2883
+ResNet18 frozen + LR,leak_free=False,1084,0.3137
+ResNet18 frozen + LR,leak_free=True,1992,0.2907
+BYOL (SSL) + LR,official_test,621,0.343
+BYOL (SSL) + LR,official_train,2011,0.3655
+BYOL (SSL) + LR,official_val,444,0.3423
+BYOL (SSL) + LR,leak_free=False,1084,0.4825
+BYOL (SSL) + LR,leak_free=True,1992,0.2897
+ResNet18 fine-tune,official_test,621,0.2399
+ResNet18 fine-tune,official_train,2011,0.2377
+ResNet18 fine-tune,official_val,444,0.25
+ResNet18 fine-tune,leak_free=False,1084,0.3137
+ResNet18 fine-tune,leak_free=True,1992,0.1998

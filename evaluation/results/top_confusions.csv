@@ -1,0 +1,119 @@
+model,true,pred,count,share_of_errors,share_of_true_class
+Autoencoder + LR,none,smoke,691,0.4579,0.4918
+Autoencoder + LR,smoke,none,251,0.1663,0.2992
+Autoencoder + LR,both,fire,98,0.0649,0.1474
+Autoencoder + LR,none,both,97,0.0643,0.069
+Autoencoder + LR,smoke,both,85,0.0563,0.1013
+Autoencoder + LR,both,smoke,85,0.0563,0.1278
+Autoencoder + LR,both,none,75,0.0497,0.1128
+Autoencoder + LR,fire,both,59,0.0391,0.3533
+Autoencoder + LR,none,fire,42,0.0278,0.0299
+Autoencoder + LR,fire,none,11,0.0073,0.0659
+Autoencoder + LR,smoke,fire,8,0.0053,0.0095
+Autoencoder + LR,fire,smoke,7,0.0046,0.0419
+BYOL (SSL) + LR,none,smoke,577,0.5245,0.4107
+BYOL (SSL) + LR,smoke,none,193,0.1755,0.23
+BYOL (SSL) + LR,both,fire,73,0.0664,0.1098
+BYOL (SSL) + LR,both,smoke,62,0.0564,0.0932
+BYOL (SSL) + LR,fire,both,51,0.0464,0.3054
+BYOL (SSL) + LR,smoke,both,43,0.0391,0.0513
+BYOL (SSL) + LR,none,fire,37,0.0336,0.0263
+BYOL (SSL) + LR,both,none,19,0.0173,0.0286
+BYOL (SSL) + LR,smoke,fire,17,0.0155,0.0203
+BYOL (SSL) + LR,none,both,16,0.0145,0.0114
+BYOL (SSL) + LR,fire,none,7,0.0064,0.0419
+BYOL (SSL) + LR,fire,smoke,5,0.0045,0.0299
+HOG+SVM,smoke,none,402,0.3564,0.4791
+HOG+SVM,none,smoke,278,0.2465,0.1979
+HOG+SVM,both,smoke,96,0.0851,0.1444
+HOG+SVM,smoke,both,89,0.0789,0.1061
+HOG+SVM,fire,both,85,0.0754,0.509
+HOG+SVM,none,both,67,0.0594,0.0477
+HOG+SVM,both,none,65,0.0576,0.0977
+HOG+SVM,fire,smoke,12,0.0106,0.0719
+HOG+SVM,both,fire,12,0.0106,0.018
+HOG+SVM,fire,none,11,0.0098,0.0659
+HOG+SVM,none,fire,10,0.0089,0.0071
+HOG+SVM,smoke,fire,1,0.0009,0.0012
+HistGradBoosting,smoke,none,429,0.3701,0.5113
+HistGradBoosting,none,smoke,171,0.1475,0.1217
+HistGradBoosting,smoke,both,122,0.1053,0.1454
+HistGradBoosting,none,both,110,0.0949,0.0783
+HistGradBoosting,both,smoke,107,0.0923,0.1609
+HistGradBoosting,fire,both,89,0.0768,0.5329
+HistGradBoosting,both,none,75,0.0647,0.1128
+HistGradBoosting,fire,none,16,0.0138,0.0958
+HistGradBoosting,fire,smoke,14,0.0121,0.0838
+HistGradBoosting,none,fire,12,0.0104,0.0085
+HistGradBoosting,both,fire,12,0.0104,0.018
+HistGradBoosting,smoke,fire,2,0.0017,0.0024
+Logistic regression,smoke,none,371,0.2756,0.4422
+Logistic regression,none,smoke,331,0.2459,0.2356
+Logistic regression,both,smoke,140,0.104,0.2105
+Logistic regression,none,both,102,0.0758,0.0726
+Logistic regression,smoke,both,90,0.0669,0.1073
+Logistic regression,both,none,79,0.0587,0.1188
+Logistic regression,both,fire,78,0.0579,0.1173
+Logistic regression,none,fire,63,0.0468,0.0448
+Logistic regression,fire,both,56,0.0416,0.3353
+Logistic regression,smoke,fire,16,0.0119,0.0191
+Logistic regression,fire,smoke,13,0.0097,0.0778
+Logistic regression,fire,none,7,0.0052,0.0419
+Random forest,smoke,none,647,0.5197,0.7712
+Random forest,both,none,274,0.2201,0.412
+Random forest,fire,none,88,0.0707,0.5269
+Random forest,fire,both,68,0.0546,0.4072
+Random forest,smoke,both,61,0.049,0.0727
+Random forest,both,smoke,39,0.0313,0.0586
+Random forest,none,smoke,32,0.0257,0.0228
+Random forest,none,both,29,0.0233,0.0206
+Random forest,fire,smoke,6,0.0048,0.0359
+Random forest,both,fire,1,0.0008,0.0015
+ResNet18 fine-tune,smoke,none,335,0.4539,0.3993
+ResNet18 fine-tune,none,smoke,211,0.2859,0.1502
+ResNet18 fine-tune,both,fire,51,0.0691,0.0767
+ResNet18 fine-tune,fire,both,41,0.0556,0.2455
+ResNet18 fine-tune,both,smoke,31,0.042,0.0466
+ResNet18 fine-tune,smoke,both,27,0.0366,0.0322
+ResNet18 fine-tune,none,fire,17,0.023,0.0121
+ResNet18 fine-tune,none,both,10,0.0136,0.0071
+ResNet18 fine-tune,smoke,fire,5,0.0068,0.006
+ResNet18 fine-tune,fire,none,4,0.0054,0.024
+ResNet18 fine-tune,fire,smoke,4,0.0054,0.024
+ResNet18 fine-tune,both,none,2,0.0027,0.003
+ResNet18 frozen + LR,smoke,none,319,0.3471,0.3802
+ResNet18 frozen + LR,none,smoke,245,0.2666,0.1744
+ResNet18 frozen + LR,fire,both,74,0.0805,0.4431
+ResNet18 frozen + LR,both,fire,64,0.0696,0.0962
+ResNet18 frozen + LR,both,smoke,59,0.0642,0.0887
+ResNet18 frozen + LR,smoke,both,47,0.0511,0.056
+ResNet18 frozen + LR,none,fire,36,0.0392,0.0256
+ResNet18 frozen + LR,both,none,33,0.0359,0.0496
+ResNet18 frozen + LR,none,both,17,0.0185,0.0121
+ResNet18 frozen + LR,smoke,fire,10,0.0109,0.0119
+ResNet18 frozen + LR,fire,smoke,9,0.0098,0.0539
+ResNet18 frozen + LR,fire,none,6,0.0065,0.0359
+ResNet18 random init + LR,smoke,none,448,0.3462,0.534
+ResNet18 random init + LR,none,smoke,260,0.2009,0.1851
+ResNet18 random init + LR,fire,both,94,0.0726,0.5629
+ResNet18 random init + LR,both,smoke,93,0.0719,0.1398
+ResNet18 random init + LR,none,both,89,0.0688,0.0633
+ResNet18 random init + LR,smoke,both,87,0.0672,0.1037
+ResNet18 random init + LR,both,fire,78,0.0603,0.1173
+ResNet18 random init + LR,both,none,54,0.0417,0.0812
+ResNet18 random init + LR,none,fire,51,0.0394,0.0363
+ResNet18 random init + LR,smoke,fire,21,0.0162,0.025
+ResNet18 random init + LR,fire,none,11,0.0085,0.0659
+ResNet18 random init + LR,fire,smoke,8,0.0062,0.0479
+Stacking,none,smoke,518,0.388,0.3687
+Stacking,smoke,none,270,0.2022,0.3218
+Stacking,both,smoke,112,0.0839,0.1684
+Stacking,smoke,both,111,0.0831,0.1323
+Stacking,none,both,98,0.0734,0.0698
+Stacking,fire,both,65,0.0487,0.3892
+Stacking,both,none,55,0.0412,0.0827
+Stacking,both,fire,42,0.0315,0.0632
+Stacking,none,fire,41,0.0307,0.0292
+Stacking,smoke,fire,11,0.0082,0.0131
+Stacking,fire,smoke,9,0.0067,0.0539
+Stacking,fire,none,3,0.0022,0.018
